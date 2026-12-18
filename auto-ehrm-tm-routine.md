@@ -34,6 +34,65 @@ A scheduled Claude Code task that keeps two time-and-material (T&M) construction
 - Delete or overwrite a filed document.
 - Touch any job other than the two it covers.
 
+## Flowcharts
+
+### The daily run
+
+The run is one straight line of eight steps with a single early exit.
+
+```mermaid
+flowchart TD
+    A["1. Pre-flight<br/>Sync check, skip rule"] -->|library not syncing| X["Write a skipped report<br/>and stop"]
+    A --> B["2. Miter export<br/>Fresh timesheets, 56 days"]
+    B --> C["3. Mail watch<br/>File emailed signed tags"]
+    C --> D["4. Payroll update<br/>Backup, reload, five checks"]
+    D --> E["5. Compare<br/>Payroll hours vs tags"]
+    E --> F["6. Draft tags<br/>Missing days, 2-day lag"]
+    F --> G["7. Foreman emails<br/>Drafts only, never sent"]
+    G --> H["8. Summary<br/>Report, cloud copy"]
+
+    classDef gather fill:#E1F5EE,stroke:#0F6E56,color:#085041
+    classDef output fill:#EEEDFE,stroke:#534AB7,color:#3C3489
+    class B,C gather
+    class F,G,H output
+```
+
+Green steps gather data, plain steps check and process it, and purple steps produce output for a person.
+
+### How one emailed tag is filed
+
+Every emailed document ends up in exactly one of three places, depending on its signature and whether it carries a price.
+
+```mermaid
+flowchart TD
+    A["Find mail<br/>Since the last run"] --> B["Save original<br/>Untouched, with the message"]
+    B --> C["Read the tag<br/>Date, crew, hours, signer"]
+    C --> D{"What is it?"}
+    D -->|client signed,<br/>either signature box| E["02_Signed<br/>By month and day"]
+    D -->|blank, or<br/>contractor only| F["01_Out for Signature<br/>Named with DRAFT"]
+    D -->|has a price| G["Vault queue<br/>Local only, never in the cloud"]
+    E --> H["Add register rows, then move the email<br/>Hours only, no prices"]
+    F --> H
+```
+
+### How a foreman email is built
+
+```mermaid
+flowchart TD
+    A["Open days for this crew?<br/>Missing or incomplete tags"] -->|none, but tags came in| R["Receipt only<br/>Thank-you for tags received"]
+    A -->|yes| B{"Any signed tag from this crew<br/>in the last 5 working days?"}
+    B -->|yes| C["Plain reminder<br/>No attachments"]
+    B -->|no| D["Reminder with<br/>pre-filled draft tags attached"]
+    C --> E["Saved as a draft<br/>A person reviews and sends"]
+    D --> E
+    R --> E
+```
+
+Notes on the charts:
+
+- A foreman email lists recent open days first (today and the last 5 working days), then older ones. Tags received since the last run get a thank-you line at the top.
+- The vault queue is emptied by a separate monthly task. That task has not been created yet, so queued documents stay on the laptop until it exists.
+
 ## Step-by-step workflow
 
 ### 0. Pre-flight
